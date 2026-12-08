@@ -1,12 +1,14 @@
+import copy
+
+import pytest
+
 from bonus import bonus
 
 # Kural: Herkes YALNIZCA kendi başlığının altına yazar (merge conflict olmasın diye).
 # Her test kendi verisini kendi içinde tanımlar; dosya başında paylaşılan veri yok.
 
 
-import copy
-
-import pytest
+# ===== ORTAK YARDIMCI (Arzu) =====
 
 
 def snapshot(employees, departments):
@@ -33,9 +35,13 @@ def assert_salaries(employees, expected):
 
 
 def assert_unchanged(before, employees, departments):
+    emp_before, dept_before = before
+
     assert employees == emp_before
     assert departments == dept_before
-    
+
+
+# ===== ÇOKLU KOŞUL KAPSAMA: Test 1–3 (Arzu) =====
 
 
 def test_1_iki_liste_de_bos():
