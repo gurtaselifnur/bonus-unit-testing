@@ -39,7 +39,29 @@ def bonus(employees, departments):
 
 
 def main():
-    pass  # Buse dolduracak
+    employees = [
+        {
+            "name": "John",
+            "code": "E",
+            "dept": "D42",
+            "salary": 21000.00,
+        },
+        {
+            "name": "Jane",
+            "code": "E",
+            "dept": "D42",
+            "salary": 150000.00,
+        },
+    ]
+    departments = [
+        {"dept": "D42", "sales": 100000.00},
+        {"dept": "D32", "sales": 80000.00},
+    ]
+
+    error_code = bonus(employees, departments)
+
+    print("Updated Employees:", employees)
+    print("Error Code:", error_code)
 
 
 if __name__ == "__main__":
