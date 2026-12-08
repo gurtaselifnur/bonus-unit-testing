@@ -70,37 +70,20 @@ Test; dönüş kodunun 2 olduğunu, DOLE'un yeni maaşını, FORD'un maaşının
 
 ## 6. Sonuç ve Test Çıktısı (Elif)
 
-Ödevde istenen yedi test durumu `test_bonus.py` dosyasında pytest ile yazılmış ve `bonus()` fonksiyonu üzerinde çalıştırılmıştır. Testlerin tamamı başarılıdır:
+Yedi test `pytest -v` ile çalıştırılmış ve hepsi geçmiştir:
 
 ```
-$ pytest -v
-platform darwin -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-collected 7 items
-
-test_bonus.py::test_1_iki_liste_de_bos PASSED                                   [ 14%]
-test_bonus.py::test_2_calisan_listesi_bos PASSED                                [ 28%]
-test_bonus.py::test_3_departman_listesi_bos PASSED                              [ 42%]
-test_bonus.py::test_4_tum_kosul_kombinasyonlari PASSED                          [ 57%]
-test_bonus.py::test_5_150000_esiginin_uc_tarafi PASSED                          [ 71%]
-test_bonus.py::test_6_tek_calisan_tek_departman PASSED                          [ 85%]
-test_bonus.py::test_7_calisansiz_departman_once_gelince_isleme_devam_eder PASSED [100%]
-
-================================ 7 passed in 0.02s ================================
+test_bonus.py::test_1_iki_liste_de_bos PASSED
+test_bonus.py::test_2_calisan_listesi_bos PASSED
+test_bonus.py::test_3_departman_listesi_bos PASSED
+test_bonus.py::test_4_tum_kosul_kombinasyonlari PASSED
+test_bonus.py::test_5_150000_esiginin_uc_tarafi PASSED
+test_bonus.py::test_6_tek_calisan_tek_departman PASSED
+test_bonus.py::test_7_calisansiz_departman_once_gelince_isleme_devam_eder PASSED
+7 passed
 ```
 
-Aynı testler, depodaki GitHub Actions iş akışı sayesinde her push ve pull request'te otomatik olarak da çalıştırılmıştır.
-
-| Test | Teknik | Sınanan durum | Beklenen kod |
-|---|---|---|---|
-| 1 | Çoklu koşul kapsama | İki liste de boş | 1 |
-| 2 | Çoklu koşul kapsama | Yalnızca çalışan listesi boş | 1 |
-| 3 | Çoklu koşul kapsama | Yalnızca departman listesi boş | 1 |
-| 4 | Çoklu koşul kapsama | Artış kararının dört kombinasyonu, en yüksek satışlı olmayan departman, beraberlik, çalışansız departman | 2 |
-| 5 | Sınır değer analizi | 150000.00 eşiğinin altı, kendisi ve üstü | 0 |
-| 6 | Sınır değer analizi | Tek çalışan / tek departman, 299999.99 üst sınırı | 0 |
-| 7 | Hata tahmini | Çalışansız departman listede önce geldiğinde işleme devam edilmesi | 2 |
-
-Testlerin yalnızca doğru kodu geçirmekle kalmayıp hatalı kodu da yakaladığını göstermek için `bonus()` fonksiyonunda bilerek küçük hatalar yapılmış ve test takımı her biri için yeniden çalıştırılmıştır. Bu işlem `hata_kontrol.py` betiğiyle otomatik yapılmıştır; betik her hatayı sırayla `bonus.py`'ye uygular, testleri çalıştırır ve sonunda dosyayı orijinal hâline döndürür:
+Testlerin hatalı kodu da yakaladığını göstermek için `hata_kontrol.py` betiği `bonus()` içine sırayla yedi küçük hata koymuş ve her seferinde testleri yeniden çalıştırmıştır:
 
 | Bilerek yapılan hata | Başarısız olan testler |
 |---|---|
@@ -112,6 +95,4 @@ Testlerin yalnızca doğru kodu geçirmekle kalmayıp hatalı kodu da yakaladı�
 | Yalnızca ilk en yüksek satışlı departman işleniyor | 4, 5, 7 |
 | İlk çalışansız departmanda hemen 2 döndürülüyor | 7 |
 
-Yedi hatalı sürümün hepsi en az bir test tarafından yakalanmıştır. Son satır özellikle dikkat çekicidir: bu hatayı yalnızca Test 7 yakalar. Test 4'te de çalışansız bir departman (D44) vardır, ancak listenin sonunda olduğu için erken dönüş sonucu değiştirmez. Bu durum, sistematik tekniklerin yanında hata tahmininin de neden gerekli olduğunu göstermektedir.
-
-Sonuç olarak çoklu koşul kapsama, modülün iki kararındaki koşul kombinasyonlarını; sınır değer analizi, 150000.00 eşiğini ve liste ile maaş sınırlarını; hata tahmini ise ERRCODE = 2 durumunda işleme devam edilmesini sınamıştır. Her testte dönüş kodunun yanında maaşlar ve maaş dışındaki verilerin değişmediği de doğrulandığından, yalnızca dönüş koduna bakan bir test takımının kaçıracağı hatalar da yakalanmıştır.
+Hataların hepsi en az bir test tarafından yakalanmıştır. Son hatayı ise yalnızca Test 7 yakalar: Test 4'teki çalışansız departman (D44) listenin sonunda olduğu için erken dönüş sonucu değiştirmez. Bu, sistematik tekniklerin yanında hata tahmininin de neden gerekli olduğunu göstermektedir.

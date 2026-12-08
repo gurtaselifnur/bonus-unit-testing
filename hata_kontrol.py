@@ -1,7 +1,7 @@
 """bonus() içine bilerek hata koyup testlerin bunu yakalayıp yakalamadığını kontrol eder.
 
 Repo klasöründe (bonus.py ve test_bonus.py'nin olduğu yerde) çalıştırın:
-    python hata_kontrol.py
+    python3 hata_kontrol.py
 
 bonus.py her denemeden sonra (hata çıksa bile) orijinal hâline geri döner.
 """
@@ -33,9 +33,13 @@ def testleri_calistir():
     )
     kalanlar = []
     for satir in sonuc.stdout.splitlines():
-        if satir.startswith("FAILED"):
-            ad = satir.split("::")[1].split(" ")[0]   # test_7_... gibi
-            kalanlar.append(ad.split("_")[1])          # "7"
+        if satir.startswith("FAILED") or satir.startswith("ERROR"):
+            if "::" in satir:
+                ad = satir.split("::")[1].split(" ")[0]   # test_7_... gibi
+                kalanlar.append(ad.split("_")[1])          # "7"
+            else:
+                # Dosya hiç yüklenemedi (ör. bozuk girinti): tüm testler düşmüş sayılır
+                kalanlar.append("tümü (dosya yüklenemedi)")
     return sonuc.returncode, kalanlar
 
 
