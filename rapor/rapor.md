@@ -1,16 +1,14 @@
 # BONUS Modülü Birim Testi – Rapor
 
 ## 1. Amaç ve BONUS Modülünün Çalışması (Ceyda)
-BONUS modülü, en yüksek satış tutarına sahip departman veya departmanlardaki çalışanların maaşını artırır. `bonus(employees, departments)` fonksiyonu iki liste alır: çalışan kayıtları (`name`, `code`, `dept`, `salary`) ve departman kayıtları (`dept`, `sales`).
 
-Maaşı 150000.00 ve üzerinde olan veya yönetici olan (`code = "M"`) çalışanlara 1000.00, diğerlerine 2000.00 artış uygulanır. Maaşlar verilen liste üzerinde yerinde güncellenir; diğer veriler değiştirilmez.
+BONUS modülü, en yüksek satışlı departman veya departmanlardaki çalışanların maaşını artırır. `bonus(employees, departments)` fonksiyonu çalışan (`name`, `code`, `dept`, `salary`) ve departman (`dept`, `sales`) listelerini alır ve maaşları yerinde günceller. Maaşı 150000.00 ve üzerinde olan veya yönetici olan (`code = "M"`) çalışanlara 1000.00, diğerlerine 2000.00 eklenir.
 
-Fonksiyon üç koddan birini döndürür: 0 işlemin hatasız tamamlandığını, 1 listelerden en az birinin boş olduğunu, 2 ise en yüksek satışlı departmanlardan en az birinde çalışan bulunmadığını gösterir. 2 durumunda diğer departmanlar işlenmeye devam eder.
+Fonksiyon üç koddan birini döndürür: 0 işlemin hatasız tamamlandığını, 1 listelerden en az birinin boş olduğunu (veri değişmez), 2 ise en yüksek satışlı departmanlardan en az birinde çalışan bulunmadığını gösterir. 2 durumunda diğer departmanlar işlenmeye devam eder.
 
 ## 2. Çoklu Koşul Kapsama – Test 1–3 (Arzu)
-Çoklu koşul kapsamada amaç, bir karardaki koşulların bütün doğru/yanlış kombinasyonlarını en az bir kez test etmektir. Karar kapsamada sadece kararın sonucunun doğru ve yanlış çıkması yeterliyken, burada her koşulun ayrı ayrı hangi değeri aldığına da bakılır. Bu yüzden karar kapsamadan daha güçlü bir yöntemdir.
 
-BONUS modülündeki ilk karar şudur: `ESIZE <= 0` veya `DSIZE <= 0` ise ERRCODE = 1 döndürülür ve modülden çıkılır. Bu kararda iki koşul olduğu için dört kombinasyon vardır:
+Çoklu koşul kapsama, bir karardaki koşulların bütün doğru/yanlış kombinasyonlarının en az bir kez sınanmasını ister; yalnızca kararın sonucuna bakan karar kapsamadan bu yüzden daha güçlüdür. Modülün ilk kararı, `ESIZE <= 0` veya `DSIZE <= 0` ise ERRCODE = 1 döndürmektir:
 
 | Test | ESIZE <= 0 | DSIZE <= 0 | Beklenen sonuç |
 |---|---|---|---|
@@ -19,17 +17,11 @@ BONUS modülündeki ilk karar şudur: `ESIZE <= 0` veya `DSIZE <= 0` ise ERRCODE
 | 3 | Yanlış | Doğru | ERRCODE = 1, veri değişmez |
 | 4 | Yanlış | Yanlış | Asıl işleme geçilir (Bölüm 3) |
 
-Test 1, 2 ve 3'te modülün erken çıkması bekleniyor ama her birinde buna farklı bir koşul sebep oluyor. Bu sayede programcı koşullardan birini kontrol etmeyi unutmuşsa bu hata yakalanır. Örneğin sadece `employees` listesinin boş olup olmadığına bakan bir kod Test 3'te, sadece `departments` listesine bakan bir kod ise Test 2'de başarısız olur.
-
-Testlerde sadece dönüş koduna bakmadık, verilerin değişmediğini de kontrol ettik. Bunun için `bonus()` çağrılmadan önce `snapshot()` ile listelerin derin kopyasını aldık. Çağrıdan sonra da `assert_unchanged()` ile maaşlar dahil hiçbir kaydın değişmediğini doğruladık. Test 3 burada özellikle önemli, çünkü departman listesi boşken çalışanların maaşlarının yanlışlıkla güncellenip güncellenmediğini kontrol ediyor.
-
-Ayrıca diğer testlerde de kullanılan ortak yardımcı fonksiyonları bu bölümde yazdık. `assert_only_salaries_changed()`, maaş dışındaki alanların, liste uzunluklarının, kayıtların sırasının ve departman verilerinin aynı kaldığını kontrol eder. `assert_salaries()` ise maaşları `pytest.approx` ile karşılaştırır. Böylece ondalıklı sayılardaki küçük yuvarlama farkları yüzünden testler boşuna başarısız olmaz.
+Test 1–3'te erken çıkış beklenir ama her birini farklı bir koşul tetikler. Böylece koşullardan birini kontrol etmeyi unutan bir kod Test 2 veya Test 3'te yakalanır. Testlerde dönüş kodunun yanında verilerin değişmediği de `snapshot()` ve `assert_unchanged()` ile doğrulanır. Diğer testlerin kullandığı ortak yardımcılar da bu bölümde yazılmıştır: `assert_only_salaries_changed()` maaş dışındaki verilerin aynı kaldığını, `assert_salaries()` ise maaşları `pytest.approx` ile yuvarlama farklarına toleranslı biçimde kontrol eder.
 
 ## 3. Çoklu Koşul Kapsama – Test 4 (Buse)
 
-Test 4, ilk karardaki dördüncü kombinasyonu (ESIZE > 0, DSIZE > 0) sınar ve modülün asıl işleme kısmındaki kararları kapsar. Bu kısımda iki karar vardır: çalışanın departmanı en yüksek satışlı mı, ve artış miktarı ne olacak (maaş ≥ 150000.00 **veya** code = "M").
-
-Artış kararındaki iki koşulun kombinasyonları farklı çalışanlarla tek testte sınanır:
+Test 4, ilk kararın dördüncü kombinasyonunu (iki liste de dolu) ve asıl işleme kısmındaki artış kararını (maaş ≥ 150000.00 **veya** code = "M") sınar. Artış kararındaki iki koşulun dört kombinasyonu farklı çalışanlarla tek testte denenir:
 
 | Çalışan | Yönetici mi | Maaş ≥ 150000.00 | Beklenen artış |
 |---|---|---|---|
@@ -38,35 +30,21 @@ Artış kararındaki iki koşulun kombinasyonları farklı çalışanlarla tek t
 | TOY | Hayır | Evet | +1000.00 |
 | LORIN | Hayır | Hayır | +2000.00 |
 
-Ayrıca SMITH, en yüksek satışlı olmayan D32'de çalıştığı için maaşının değişmediği doğrulanır. D42, D95 ve D44 satışta berabere (10000.00) olduğundan beraberlik durumu da sınanır. D44'te hiç çalışan bulunmadığı için beklenen dönüş kodu 2'dir; daha önce yapılan maaş güncellemelerinin korunduğu da kontrol edilir. Çalışansız departmanın listede önce geldiği durum Test 7'de ayrıca sınanmıştır. Departman verileri ve maaş dışındaki alanların değişmediği `assert_only_salaries_changed()` ile doğrulanır.
+Ayrıca en yüksek satışlı olmayan D32'deki SMITH'in maaşının değişmediği ve satışta berabere olan D42, D95 ve D44'ün hepsinin işlendiği kontrol edilir. D44'te çalışan olmadığı için beklenen kod 2'dir; diğer departmanlardaki güncellemelerin korunduğu da doğrulanır.
 
 ## 4. Sınır Değer Analizi – Test 5–6 (Pelin)
 
-Sınır değer analizi, hataların en sık girdi aralıklarının kenarlarında ortaya çıktığı varsayımına dayanır. Bu nedenle her sınırın hemen altı, tam kendisi ve hemen üstü ayrı ayrı denenir. BONUS modülünde üç sınır öne çıkar: maaş artışını belirleyen 150000.00 eşiği, liste boyutlarının alt sınırı ve maaşın ulaşabileceği üst değer.
+Sınır değer analizi, hataların en çok girdi aralıklarının kenarlarında ortaya çıktığı varsayımına dayanır; bu yüzden her sınırın hemen altı, tam kendisi ve hemen üstü denenir.
 
-**Test 5 – 150000 eşiği.** Artış kuralı `salary >= 150000.00` koşuluna bağlıdır. Eşiğin üç tarafı, yönetici olmayan (`code = "E"`) üç çalışanla denenmiştir:
+**Test 5**, 150000.00 eşiğini yönetici olmayan üç çalışanla dener: ALLY (149999.99) +2000, BEST (150000.00) +1000, CELTO (150000.01) +1000 alır. BEST'in +1000 alması karşılaştırmanın `>` değil `>=` olduğunu doğrular. Satışta berabere olan D33 ve D36'nın ikisinin de işlendiği kontrol edilir; beklenen kod 0'dır.
 
-| Çalışan | Başlangıç | Beklenen | Artış | Sınırın neresi |
-|---|---|---|---|---|
-| ALLY | 149999.99 | 151999.99 | +2000 | hemen altı |
-| BEST | 150000.00 | 151000.00 | +1000 | tam sınır |
-| CELTO | 150000.01 | 151000.01 | +1000 | hemen üstü |
-
-BEST'in +1000 alması, karşılaştırmanın `>` değil `>=` olduğunu doğrular; kod yanlışlıkla `>` ile yazılırsa BEST +2000 alır ve test başarısız olur. Ayrıca D33 ve D36 en yüksek satışta (55400.01) berabere olduğundan ve ALLY D36'da, BEST ile CELTO D33'te çalıştığından, beraberlik durumunda iki departmanın da işlendiği kontrol edilir. En yüksek satışlı iki departmanda da çalışan bulunduğu için beklenen hata kodu 0'dır.
-
-**Test 6 – Boyut ve çıktı sınırı.** Listelerin boş olmadığı en küçük durum (1 çalışan, 1 departman) denenmiştir. Tek departman (D99) doğal olarak en yüksek satışlı departmandır. Yönetici CHIEF 298999.99 → 299999.99 olur (+1000); bu, ödevde belirtilen maaş üst sınırına tam ulaşan çıktıdır. Hata kodu 0 beklenir. Boyutun 0 olduğu alt sınır ise Test 1–3'te kapsanmıştır.
-
-Her iki testte de Bölüm 2'de anlatılan ortak yardımcılar kullanılmıştır: `bonus()` çağrılmadan önce `snapshot()` ile verilerin kopyası alınmış, `assert_salaries()` ile maaşlar ondalık yuvarlama farklarını tolere edecek şekilde `pytest.approx` ile karşılaştırılmış, `assert_only_salaries_changed()` ile de maaş dışındaki hiçbir verinin değişmediği doğrulanmıştır.
+**Test 6**, listelerin boş olmadığı en küçük durumu (1 çalışan, 1 departman) dener. Yönetici CHIEF 298999.99'dan 299999.99'a, yani ödevdeki maaş üst sınırına çıkar; beklenen kod 0'dır. Boyutun 0 olduğu alt sınır Test 1–3'te kapsanmıştır.
 
 ## 5. Hata Tahmini – Test 7 (Elif)
 
-Hata tahmini (error guessing), sistematik bir teknikten çok test edenin deneyimine dayanır: programcının nerede yanılma olasılığının yüksek olduğu tahmin edilir ve tam o durumu hedefleyen bir test yazılır.
+Hata tahmini, programcının yanılma olasılığının yüksek olduğu yeri deneyime dayanarak tahmin edip tam o durumu hedefleyen bir test yazmaktır. BONUS modülünde şüpheli nokta ERRCODE = 2 durumudur: programcı çalışansız bir departman bulunca hemen 2 döndürüp çıkabilir, oysa ödevdeki ERRCODE tanımına göre diğer departmanlar işlenmeye devam etmelidir.
 
-BONUS modülünde şüpheli nokta, ERRCODE = 2 durumunun ele alınışıdır. Programcı, en yüksek satışlı bir departmanda çalışan bulamayınca hemen 2 döndürüp çıkmaya eğilimli olabilir. Bu durumda listede o departmandan sonra gelen diğer en yüksek satışlı departmanlar hiç işlenmez; oysa ödevdeki ERRCODE tanımına göre işleme devam edilmeli ve yapılan güncellemeler korunmalıdır.
-
-Test 7 bu tahmini sınayacak şekilde kurulmuştur. D66 ve D67 eşit en yüksek satışa (20000.00) sahiptir ve çalışanı olmayan D66 listede önce gelir. Doğru bir uygulama D66'da hata kodunu 2 yapar ama D67'ye devam eder; D67'deki DOLE yönetici olmadığı ve maaşı 150000.00'ın altında olduğu için 10000.00'dan 12000.00'a çıkar. D22'deki FORD'un departmanı departman listesinde yer almadığından maaşı değişmez.
-
-Test; dönüş kodunun 2 olduğunu, DOLE'un yeni maaşını, FORD'un maaşının korunduğunu ve maaş dışındaki hiçbir verinin değişmediğini doğrular. İlk hatada dönen bir `bonus()` sürümüyle denendiğinde test, DOLE'un maaşı 10000.00'da kaldığı için başarısız olmuştur. Yalnızca dönüş koduna bakan bir test bu hatayı kaçırırdı, çünkü hatalı sürüm de 2 döndürür.
+Test 7'de D66 ve D67 eşit en yüksek satışa (20000.00) sahiptir ve çalışansız D66 listede önce gelir. Doğru uygulama kodu 2 yapar ama D67'ye devam eder: DOLE 10000.00'dan 12000.00'a çıkar, departmanı listede olmayan FORD'un maaşı değişmez. Hatalı sürüm de 2 döndürdüğü için yalnızca dönüş koduna bakan bir test bu hatayı kaçırırdı; Test 7 maaşları da kontrol ettiği için yakalar.
 
 ## 6. Sonuç ve Test Çıktısı (Elif)
 
