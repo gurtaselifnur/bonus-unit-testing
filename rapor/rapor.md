@@ -17,7 +17,7 @@ Artış kararındaki iki koşulun kombinasyonları farklı çalışanlarla tek t
 | TOY | Hayır | Evet | +1000.00 |
 | LORIN | Hayır | Hayır | +2000.00 |
 
-Ayrıca SMITH, en yüksek satışlı olmayan D32'de çalıştığı için maaşının değişmediği doğrulanır. D42, D95 ve D44 satışta berabere (10000.00) olduğundan beraberlik durumu da sınanır. D44'te hiç çalışan bulunmadığı için beklenen dönüş kodu 2'dir; buna rağmen diğer departmanlardaki güncellemelerin yapıldığı kontrol edilir. Departman verileri ve maaş dışındaki alanların değişmediği `assert_only_salaries_changed()` ile doğrulanır.
+Ayrıca SMITH, en yüksek satışlı olmayan D32'de çalıştığı için maaşının değişmediği doğrulanır. D42, D95 ve D44 satışta berabere (10000.00) olduğundan beraberlik durumu da sınanır. D44'te hiç çalışan bulunmadığı için beklenen dönüş kodu 2'dir; daha önce yapılan maaş güncellemelerinin korunduğu da kontrol edilir. Çalışansız departmanın listede önce geldiği durum Test 7'de ayrıca sınanmıştır. Departman verileri ve maaş dışındaki alanların değişmediği `assert_only_salaries_changed()` ile doğrulanır.
 
 ## 4. Sınır Değer Analizi – Test 5–6 (Pelin)
 

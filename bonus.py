@@ -36,7 +36,6 @@ def main():
 
     print("Updated Employees:", employees)
     print("Error Code:", error_code)
-    
 
 
 if __name__ == "__main__":
