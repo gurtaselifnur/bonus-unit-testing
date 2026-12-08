@@ -5,8 +5,9 @@ Yazılım Test ve Doğrulama dersi ödevi. Myers, Badgett ve Sandler'ın *The Ar
 ## Çalıştırma
 
     pip install -r requirements.txt
-    python bonus.py      # örnek main çalışır
-    pytest -v            # 7 test çalışır
+    python3 bonus.py           # örnek main çalışır
+    pytest -v                  # 7 test çalışır
+    python3 hata_kontrol.py    # testlerin bilerek konan hataları yakaladığını gösterir
 
 ## Görev Dağılımı
 
